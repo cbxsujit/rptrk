@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chairman's Dashboard - Spacetech Engineering</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Ensure body takes full height */
+        body {
+            margin: 0;
+            padding: 0;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+        
+        // Simple Icon Components
+        const Calendar = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+        );
+
+        const TrendingUp = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                <polyline points="17 6 23 6 23 12"></polyline>
+            </svg>
+        );
+
+        const TrendingDown = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline>
+                <polyline points="17 18 23 18 23 12"></polyline>
+            </svg>
+        );
+
+        const AlertCircle = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+        );
+
+        const CheckCircle = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+        );
+
+        const Clock = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+        );
+
+        const Target = ({ className }) => (
+            <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="10"></circle>
+                <circle cx="12" cy="12" r="6"></circle>
+                <circle cx="12" cy="12" r="2"></circle>
+            </svg>
+        );
+
+        const ChairmanDashboard = () => {
+            const [selectedWeek, setSelectedWeek] = useState('Week 2 - Jan 13-17');
+            const [selectedView, setSelectedView] = useState('overview');
+
+            // Sample data - will be replaced with real data input later
+            const weeklyData = {
+                rajesh: {
+                    timeInOperations: 12, // hours per week
+                    target: 5,
+                    newClients: 1,
+                    targetClients: 2,
+                    digitalProcesses: 2,
+                    targetProcesses: 1,
+                    status: 'attention' // good, attention, critical
+                },
+                michael: {
+                    independenceLevel: 75, // percentage
+                    onTimeDelivery: 92,
+                    targetDelivery: 90,
+                    teamSatisfaction: 8.5,
+                    proposalsHandled: 12,
+                    status: 'good'
+                },
+                gulfam: {
+                    operationsTransition: 80, // percentage
+                    labPlanning: 35,
+                    targetLabPlanning: 50,
+                    revenueProgress: 88,
+                    proposalsSubmitted: 8,
+                    status: 'good'
+                },
+                chamal: {
+                    workflowsMapped: 3,
+                    targetWorkflows: 5,
+                    digitalToolsPrioritized: 1,
+                    developerCoordination: 'active',
+                    status: 'attention'
+                },
+                ritu: {
+                    financialSystemsProgress: 70,
+                    hrDocumentation: 85,
+                    alwisalFinancials: 'on-track',
+                    proposalsDeveloped: 15,
+                    status: 'good'
+                },
+                pranit: {
+                    monthlyTargetsSet: true,
+                    projectsOnTime: 95,
+                    activeOwnership: 'demonstrated',
+                    revenueVsTarget: 102,
+                    status: 'good'
+                }
+            };
+
+            const getStatusColor = (status) => {
+                switch(status) {
+                    case 'good': return 'bg-green-100 border-green-500 text-green-800';
+                    case 'attention': return 'bg-yellow-100 border-yellow-500 text-yellow-800';
+                    case 'critical': return 'bg-red-100 border-red-500 text-red-800';
+                    default: return 'bg-gray-100 border-gray-500 text-gray-800';
+                }
+            };
+
+            const getStatusIcon = (status) => {
+                switch(status) {
+                    case 'good': return <CheckCircle className="w-5 h-5 text-green-600" />;
+                    case 'attention': return <AlertCircle className="w-5 h-5 text-yellow-600" />;
+                    case 'critical': return <AlertCircle className="w-5 h-5 text-red-600" />;
+                    default: return <Clock className="w-5 h-5 text-gray-600" />;
+                }
+            };
+
+            const MetricCard = ({ label, value, target, unit, trend }) => (
+                <div className="bg-white p-3 rounded border border-gray-200">
+                    <div className="text-xs text-gray-600 mb-1">{label}</div>
+                    <div className="flex items-end justify-between">
+                        <div className="flex items-baseline gap-2">
+                            <span className="text-2xl font-bold text-gray-900">{value}</span>
+                            {unit && <span className="text-sm text-gray-500">{unit}</span>}
+                        </div>
+                        {trend && (
+                            trend === 'up' ? 
+                                <TrendingUp className="w-4 h-4 text-green-600" /> : 
+                                <TrendingDown className="w-4 h-4 text-red-600" />
+                        )}
+                    </div>
+                    {target && (
+                        <div className="text-xs text-gray-500 mt-1">
+                            Target: {target}{unit}
+                        </div>
+                    )}
+                </div>
+            );
+
+            const TeamMemberCard = ({ name, role, data, metrics }) => (
+                <div className={`border-2 rounded-lg p-4 ${getStatusColor(data.status)}`}>
+                    <div className="flex items-start justify-between mb-3">
+                        <div>
+                            <h3 className="font-bold text-lg">{name}</h3>
+                            <p className="text-sm opacity-80">{role}</p>
+                        </div>
+                        {getStatusIcon(data.status)}
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                        {metrics.map((metric, idx) => (
+                            <MetricCard key={idx} {...metric} />
+                        ))}
+                    </div>
+                </div>
+            );
+
+            const OverviewView = () => (
+                <div className="space-y-6">
+                    {/* Strategic Focus - Rajesh */}
+                    <div className="bg-gradient-to-r from-red-50 to-white p-6 rounded-lg border-2 border-red-200">
+                        <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
+                            <Target className="w-6 h-6" />
+                            Your Strategic Focus (Rajesh Patil)
+                        </h2>
+                        <div className="grid grid-cols-4 gap-4">
+                            <MetricCard 
+                                label="Time in Operations" 
+                                value={weeklyData.rajesh.timeInOperations} 
+                                target={weeklyData.rajesh.target}
+                                unit="hrs/wk"
+                                trend={weeklyData.rajesh.timeInOperations > weeklyData.rajesh.target ? 'down' : 'up'}
+                            />
+                            <MetricCard 
+                                label="New Clients (Q1)" 
+                                value={weeklyData.rajesh.newClients} 
+                                target={weeklyData.rajesh.targetClients}
+                                unit=" of 2"
+                            />
+                            <MetricCard 
+                                label="Digital Processes" 
+                                value={weeklyData.rajesh.digitalProcesses} 
+                                target={weeklyData.rajesh.targetProcesses}
+                                unit=" mapped"
+                                trend="up"
+                            />
+                            <div className="bg-white p-3 rounded border border-gray-200">
+                                <div className="text-xs text-gray-600 mb-1">Status</div>
+                                <div className={`text-sm font-semibold px-3 py-2 rounded ${getStatusColor(weeklyData.rajesh.status)}`}>
+                                    {weeklyData.rajesh.timeInOperations > weeklyData.rajesh.target * 2 ? 
+                                        'Still Too Operational' : 'On Track to Freedom'}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Core Team Grid */}
+                    <div className="grid grid-cols-2 gap-4">
+                        <TeamMemberCard 
+                            name="Michael Amis"
+                            role="Operations Manager & Design Studio Head"
+                            data={weeklyData.michael}
+                            metrics={[
+                                { label: "Independence", value: weeklyData.michael.independenceLevel, unit: "%" },
+                                { label: "On-Time Delivery", value: weeklyData.michael.onTimeDelivery, target: 90, unit: "%" },
+                                { label: "Team Satisfaction", value: weeklyData.michael.teamSatisfaction, unit: "/10" },
+                                { label: "Proposals Handled", value: weeklyData.michael.proposalsHandled, unit: " this week" }
+                            ]}
+                        />
+
+                        <TeamMemberCard 
+                            name="Gulfam Ali"
+                            role="Operations Manager - Property Inspections"
+                            data={weeklyData.gulfam}
+                            metrics={[
+                                { label: "Operations Transition", value: weeklyData.gulfam.operationsTransition, unit: "%" },
+                                { label: "Lab Planning", value: weeklyData.gulfam.labPlanning, target: 50, unit: "%" },
+                                { label: "Revenue Progress", value: weeklyData.gulfam.revenueProgress, unit: "%" },
+                                { label: "Proposals Submitted", value: weeklyData.gulfam.proposalsSubmitted, unit: " this week" }
+                            ]}
+                        />
+
+                        <TeamMemberCard 
+                            name="Mr. Chamal"
+                            role="Digital Development Head"
+                            data={weeklyData.chamal}
+                            metrics={[
+                                { label: "Workflows Mapped", value: weeklyData.chamal.workflowsMapped, target: 5, unit: " of 5" },
+                                { label: "Digital Tools", value: weeklyData.chamal.digitalToolsPrioritized, unit: " prioritized" },
+                                { label: "Developer Coord.", value: "Active", unit: "" },
+                                { label: "Progress", value: 60, unit: "%" }
+                            ]}
+                        />
+
+                        <TeamMemberCard 
+                            name="Ritu Patil"
+                            role="Finance, HR & Alwisal Support Lead"
+                            data={weeklyData.ritu}
+                            metrics={[
+                                { label: "Financial Systems", value: weeklyData.ritu.financialSystemsProgress, unit: "%" },
+                                { label: "HR Documentation", value: weeklyData.ritu.hrDocumentation, unit: "%" },
+                                { label: "Alwisal Financials", value: "On Track", unit: "" },
+                                { label: "Proposals Developed", value: weeklyData.ritu.proposalsDeveloped, unit: " this week" }
+                            ]}
+                        />
+
+                        <TeamMemberCard 
+                            name="Pranit Patil"
+                            role="Head - Alwisal Building Contracting"
+                            data={weeklyData.pranit}
+                            metrics={[
+                                { label: "Monthly Targets", value: "Set", unit: "" },
+                                { label: "Projects On-Time", value: weeklyData.pranit.projectsOnTime, unit: "%" },
+                                { label: "Active Ownership", value: "Yes", unit: "" },
+                                { label: "Revenue vs Target", value: weeklyData.pranit.revenueVsTarget, unit: "%" }
+                            ]}
+                        />
+                    </div>
+                </div>
+            );
+
+            const Q1GoalsView = () => (
+                <div className="space-y-4">
+                    <h2 className="text-2xl font-bold mb-6">Q1 2026 Success Metrics Progress</h2>
+                    
+                    {Object.entries({
+                        "Rajesh Patil": [
+                            { goal: "<5hrs/week operational by March", current: "12 hrs/week", status: "attention", progress: 40 },
+                            { goal: "2 new significant clients signed", current: "1 signed", status: "good", progress: 50 },
+                            { goal: "First digital process mapped", current: "2 mapped", status: "good", progress: 100 }
+                        ],
+                        "Michael Amis": [
+                            { goal: "Independent operations by Week 4", current: "75% independent", status: "good", progress: 75 },
+                            { goal: "On-time delivery >90%", current: "92%", status: "good", progress: 100 },
+                            { goal: "Team satisfaction maintained", current: "8.5/10", status: "good", progress: 85 }
+                        ],
+                        "Gulfam Ali": [
+                            { goal: "Smooth operations transition", current: "80% complete", status: "good", progress: 80 },
+                            { goal: "Lab planning 50% complete", current: "35%", status: "attention", progress: 70 },
+                            { goal: "Revenue targets on track", current: "88% of target", status: "good", progress: 88 }
+                        ],
+                        "Mr. Chamal": [
+                            { goal: "Top 5 workflows mapped", current: "3 mapped", status: "attention", progress: 60 },
+                            { goal: "First digital tool prioritized", current: "1 prioritized", status: "good", progress: 100 },
+                            { goal: "Developer coordination active", current: "Active", status: "good", progress: 100 }
+                        ],
+                        "Ritu Patil": [
+                            { goal: "Financial systems streamlined", current: "70% complete", status: "good", progress: 70 },
+                            { goal: "HR processes documented", current: "85% complete", status: "good", progress: 85 },
+                            { goal: "Alwisal financials on track", current: "On track", status: "good", progress: 100 }
+                        ],
+                        "Pranit Patil": [
+                            { goal: "Clear monthly targets set", current: "Set", status: "good", progress: 100 },
+                            { goal: "Projects delivered on time", current: "95%", status: "good", progress: 95 },
+                            { goal: "Active ownership demonstrated", current: "Yes", status: "good", progress: 100 }
+                        ]
+                    }).map(([person, goals]) => (
+                        <div key={person} className="bg-white rounded-lg border-2 border-gray-200 p-4">
+                            <h3 className="font-bold text-lg mb-3">{person}</h3>
+                            <div className="space-y-3">
+                                {goals.map((goal, idx) => (
+                                    <div key={idx} className="flex items-center gap-3">
+                                        <div className="flex-1">
+                                            <div className="flex justify-between items-center mb-1">
+                                                <span className="text-sm font-medium">{goal.goal}</span>
+                                                <span className="text-sm text-gray-600">{goal.current}</span>
+                                            </div>
+                                            <div className="w-full bg-gray-200 rounded-full h-2">
+                                                <div 
+                                                    className={`h-2 rounded-full ${
+                                                        goal.status === 'good' ? 'bg-green-500' : 
+                                                        goal.status === 'attention' ? 'bg-yellow-500' : 'bg-red-500'
+                                                    }`}
+                                                    style={{ width: `${goal.progress}%` }}
+                                                />
+                                            </div>
+                                        </div>
+                                        {getStatusIcon(goal.status)}
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            );
+
+            const AlertsView = () => (
+                <div className="space-y-4">
+                    <h2 className="text-2xl font-bold mb-6">Alerts & Attention Required</h2>
+                    
+                    <div className="space-y-3">
+                        <div className="bg-yellow-50 border-l-4 border-yellow-500 p-4 rounded">
+                            <div className="flex items-start gap-3">
+                                <AlertCircle className="w-5 h-5 text-yellow-600 mt-0.5" />
+                                <div>
+                                    <h4 className="font-bold text-yellow-900">Rajesh: Still 12 hrs/week in Operations</h4>
+                                    <p className="text-sm text-yellow-800 mt-1">Target is 5 hrs/week by March. Consider delegating more client calls to Michael/Gulfam.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="bg-yellow-50 border-l-4 border-yellow-500 p-4 rounded">
+                            <div className="flex items-start gap-3">
+                                <AlertCircle className="w-5 h-5 text-yellow-600 mt-0.5" />
+                                <div>
+                                    <h4 className="font-bold text-yellow-900">Chamal: Only 3/5 Workflows Mapped</h4>
+                                    <p className="text-sm text-yellow-800 mt-1">Q1 target requires 5 workflows. Need acceleration or resource support.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="bg-yellow-50 border-l-4 border-yellow-500 p-4 rounded">
+                            <div className="flex items-start gap-3">
+                                <AlertCircle className="w-5 h-5 text-yellow-600 mt-0.5" />
+                                <div>
+                                    <h4 className="font-bold text-yellow-900">Gulfam: Lab Planning at 35%</h4>
+                                    <p className="text-sm text-yellow-800 mt-1">Target is 50% by end of Q1. June 15 launch may be at risk.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="bg-green-50 border-l-4 border-green-500 p-4 rounded">
+                            <div className="flex items-start gap-3">
+                                <CheckCircle className="w-5 h-5 text-green-600 mt-0.5" />
+                                <div>
+                                    <h4 className="font-bold text-green-900">Michael: Exceeding All Targets</h4>
+                                    <p className="text-sm text-green-800 mt-1">92% on-time delivery, high team satisfaction. Operations independence progressing well.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="bg-green-50 border-l-4 border-green-500 p-4 rounded">
+                            <div className="flex items-start gap-3">
+                                <CheckCircle className="w-5 h-5 text-green-600 mt-0.5" />
+                                <div>
+                                    <h4 className="font-bold text-green-900">Pranit: 102% Revenue vs Target</h4>
+                                    <p className="text-sm text-green-800 mt-1">Alwisal performing above expectations. Active ownership clearly demonstrated.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+
+            return (
+                <div className="min-h-screen bg-gray-50 p-6">
+                    {/* Header */}
+                    <div className="bg-gradient-to-r from-red-600 to-black text-white p-6 rounded-lg mb-6">
+                        <h1 className="text-3xl font-bold mb-2">Chairman's Dashboard</h1>
+                        <p className="text-red-100">Strategic Oversight & Weekly Review System</p>
+                        <div className="mt-4 flex items-center gap-4">
+                            <Calendar className="w-5 h-5" />
+                            <select 
+                                value={selectedWeek}
+                                onChange={(e) => setSelectedWeek(e.target.value)}
+                                className="bg-white/10 border border-white/20 text-white px-4 py-2 rounded"
+                            >
+                                <option>Week 1 - Jan 6-10</option>
+                                <option>Week 2 - Jan 13-17</option>
+                                <option>Week 3 - Jan 20-24</option>
+                                <option>Week 4 - Jan 27-31</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    {/* View Selector */}
+                    <div className="bg-white rounded-lg p-4 mb-6 border border-gray-200">
+                        <div className="flex gap-3">
+                            <button
+                                onClick={() => setSelectedView('overview')}
+                                className={`px-6 py-2 rounded font-medium transition-colors ${
+                                    selectedView === 'overview' 
+                                        ? 'bg-red-600 text-white' 
+                                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                }`}
+                            >
+                                Team Overview
+                            </button>
+                            <button
+                                onClick={() => setSelectedView('q1goals')}
+                                className={`px-6 py-2 rounded font-medium transition-colors ${
+                                    selectedView === 'q1goals' 
+                                        ? 'bg-red-600 text-white' 
+                                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                }`}
+                            >
+                                Q1 Goals Progress
+                            </button>
+                            <button
+                                onClick={() => setSelectedView('alerts')}
+                                className={`px-6 py-2 rounded font-medium transition-colors ${
+                                    selectedView === 'alerts' 
+                                        ? 'bg-red-600 text-white' 
+                                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                                }`}
+                            >
+                                Alerts & Actions
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Content Area */}
+                    {selectedView === 'overview' && <OverviewView />}
+                    {selectedView === 'q1goals' && <Q1GoalsView />}
+                    {selectedView === 'alerts' && <AlertsView />}
+
+                    {/* Weekly Review Summary */}
+                    <div className="mt-6 bg-white rounded-lg border-2 border-gray-200 p-6">
+                        <h2 className="text-xl font-bold mb-4">This Week's Key Insights</h2>
+                        <div className="grid grid-cols-3 gap-4">
+                            <div className="text-center p-4 bg-green-50 rounded">
+                                <div className="text-3xl font-bold text-green-600">4/6</div>
+                                <div className="text-sm text-gray-600 mt-1">Team Members On Track</div>
+                            </div>
+                            <div className="text-center p-4 bg-yellow-50 rounded">
+                                <div className="text-3xl font-bold text-yellow-600">3</div>
+                                <div className="text-sm text-gray-600 mt-1">Items Need Attention</div>
+                            </div>
+                            <div className="text-center p-4 bg-red-50 rounded">
+                                <div className="text-3xl font-bold text-red-600">12</div>
+                                <div className="text-sm text-gray-600 mt-1">Your Operational Hours</div>
+                                <div className="text-xs text-red-600 mt-1">Target: 5 hrs by March</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<ChairmanDashboard />, document.getElementById('root'));
+    </script>
+</body>
+</html>
